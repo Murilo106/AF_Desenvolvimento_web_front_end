@@ -1,0 +1,40 @@
+<div class="container">
+  <h2>Gestor Financeiro Pessoal</h2>
+
+  <div class="saldo-card" [class.positivo]="saldoTotal >= 0" [class.negativo]="saldoTotal < 0">
+    <h3>Saldo Atual: R$ {{ saldoTotal | number:'1.2-2' }}</h3>
+  </div>
+
+<form (submit)="criar()">
+  <input type="text" [(ngModel)]="descricao" name="descricao" placeholder="Descrição" required>
+  <input type="number" [(ngModel)]="valor" name="valor" placeholder="Valor" required>
+  <select [(ngModel)]="tipo" name="tipo">
+    <option value="receita">Receita</option>
+    <option value="despesa">Despesa</option>
+  </select>
+  <input type="text" [(ngModel)]="categoria" name="categoria" placeholder="Categoria" required>
+  <input type="date" [(ngModel)]="data" name="data" required>
+
+  <button type="submit">Adicionar Movimentação</button>
+</form>
+
+  <hr>
+
+  <h3>Histórico de Movimentações</h3>
+  @if (carregando) {
+    <p>Carregando dados...</p>
+  } @else {
+    <ul>
+      @for (t of transacoes; track t._id) {
+        <li>
+          <strong>{{ t.descricao }}</strong> - 
+          R$ {{ t.valor | number:'1.2-2' }} 
+          ({{ t.tipo }}) | 
+          Categoria: <em>{{ t.categoria }}</em> | 
+          Data: {{ t.data }}
+          <button (click)="excluir(t._id)">Excluir</button>
+        </li>
+      }
+    </ul>
+  }
+</div>

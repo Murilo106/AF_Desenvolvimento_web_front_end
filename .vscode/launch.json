@@ -1,0 +1,14 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "chrome",
+            "request": "launch",
+            "name": "Open alunos.html",
+            "file": "c:\\Users\\muril\\OneDrive\\Facens\\4°semestre\\Desenvolvimento Web Front End\\Aula 8\\frontend\\src\\app\\alunos\\alunos.html"
+        }
+    ]
+}
