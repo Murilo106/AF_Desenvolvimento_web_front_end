@@ -7,18 +7,15 @@ dotenv.config();
 
 const app = express();
 
-// Configurações básicas
 app.use(express.json());
 app.use(cors({ origin: 'http://localhost:4200' }));
 
-// 1. Conexão com o MongoDB usando a variável do .env
 mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log('Conectado ao MongoDB'))
   .catch(err => console.error('Erro ao conectar ao MongoDB:', err));
 
-// ==========================================
-// 2. SCHEMA E ROTAS DE TRANSAÇÕES FINANCEIRAS
-// ==========================================
+
+
 const transacaoSchema = new mongoose.Schema({
   descricao: { type: String, required: true },
   valor: { type: Number, required: true },
@@ -29,7 +26,6 @@ const transacaoSchema = new mongoose.Schema({
 
 const Transacao = mongoose.model('Transacao', transacaoSchema);
 
-// Rota GET: Listar todas as transações
 app.get('/transacoes', async (req, res) => {
   try {
     const dados = await Transacao.find();
@@ -39,7 +35,35 @@ app.get('/transacoes', async (req, res) => {
   }
 });
 
-// Rota POST: Criar uma nova transação
+app.get('/transacoes/totais-por-tipo', async (req, res) => {
+  try {
+    const totais = await Transacao.aggregate([
+      {
+        $group: {
+          _id: "$tipo",
+          total: { $sum: "$valor" }
+        }
+      }
+    ]);
+
+    const response = {
+      labels: [],
+      data: []
+    };
+
+    totais.forEach(item => {
+      if (item._id) {
+        response.labels.push(item._id.charAt(0).toUpperCase() + item._id.slice(1));
+        response.data.push(item.total);
+      }
+    });
+
+    res.json(response);
+  } catch (e) {
+    res.status(500).json({ erro: e.message });
+  }
+});
+
 app.post('/transacoes', async (req, res) => {
   try {
     const nova = new Transacao(req.body);
@@ -50,7 +74,6 @@ app.post('/transacoes', async (req, res) => {
   }
 });
 
-// Rota DELETE: Excluir transação por ID
 app.delete('/transacoes/:id', async (req, res) => {
   try {
     await Transacao.findByIdAndDelete(req.params.id);
@@ -60,9 +83,7 @@ app.delete('/transacoes/:id', async (req, res) => {
   }
 });
 
-// ==========================================
-// 3. INICIALIZAÇÃO DO SERVIDOR
-// ==========================================
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Servidor rodando em http://localhost:${PORT}`);

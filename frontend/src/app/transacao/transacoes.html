@@ -1,26 +1,44 @@
 <div class="container">
-  <h2>Gestor Financeiro Pessoal</h2>
+  <h2 class="title">Gestor Financeiro Pessoal</h2>
 
   <div class="saldo-card" [class.positivo]="saldoTotal >= 0" [class.negativo]="saldoTotal < 0">
     <h3>Saldo Atual: R$ {{ saldoTotal | number:'1.2-2' }}</h3>
   </div>
 
-<form (submit)="criar()">
-  <input type="text" [(ngModel)]="descricao" name="descricao" placeholder="Descrição" required>
-  <input type="number" [(ngModel)]="valor" name="valor" placeholder="Valor" required>
-  <select [(ngModel)]="tipo" name="tipo">
-    <option value="receita">Receita</option>
-    <option value="despesa">Despesa</option>
-  </select>
-  <input type="text" [(ngModel)]="categoria" name="categoria" placeholder="Categoria" required>
-  <input type="date" [(ngModel)]="data" name="data" required>
+  <div class="grafico-container" style="margin: 20px auto;">
+    <div class="grafico-pizza" 
+         [style.background]="'conic-gradient(#5cb85c 0% ' + porcentagemReceitas + '%, #d9534f ' + porcentagemReceitas + '% 100%)'">
+    </div>
+    
+    <div class="legenda">
+      <h3 class="title" style="margin: 0 0 8px 0; font-size: 16px;">Receitas vs Despesas</h3>
+      <div class="legenda-item">
+        <span class="cor-indicador cor-passou"></span>
+        <span>Receitas ({{ porcentagemReceitas }}%)</span>
+      </div>
+      <div class="legenda-item">
+        <span class="cor-indicador cor-falhou"></span>
+        <span>Despesas ({{ porcentagemDespesas }}%)</span>
+      </div>
+    </div>
+  </div>
 
-  <button type="submit">Adicionar Movimentação</button>
-</form>
+  <form id="forms" (submit)="criar()">
+    <input type="text" [(ngModel)]="descricao" name="descricao" placeholder="Descrição" required>
+    <input type="number" [(ngModel)]="valor" name="valor" placeholder="Valor" required>
+    <select [(ngModel)]="tipo" name="tipo">
+      <option value="receita">Receita</option>
+      <option value="despesa">Despesa</option>
+    </select>
+    <input type="text" [(ngModel)]="categoria" name="categoria" placeholder="Categoria" required>
+    <input type="date" [(ngModel)]="data" name="data" required>
+
+    <button id="confirm" type="submit">Adicionar Movimentação</button>
+  </form>
 
   <hr>
 
-  <h3>Histórico de Movimentações</h3>
+  <h3 class="title">Histórico de Movimentações</h3>
   @if (carregando) {
     <p>Carregando dados...</p>
   } @else {
@@ -31,7 +49,7 @@
           R$ {{ t.valor | number:'1.2-2' }} 
           ({{ t.tipo }}) | 
           Categoria: <em>{{ t.categoria }}</em> | 
-          Data: {{ t.data }}
+          Data: {{ t.data | date:'dd/MM/yyyy' }}
           <button (click)="excluir(t._id)">Excluir</button>
         </li>
       }

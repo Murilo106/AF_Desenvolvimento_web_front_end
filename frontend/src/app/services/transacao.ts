@@ -16,6 +16,7 @@ export interface Transacao {
 })
 export class TransacoesService {
   private http = inject(HttpClient);
+  
   private base = 'http://localhost:3000/transacoes';
 
   listar(): Observable<Transacao[]> {

@@ -2,11 +2,13 @@ import { Component, OnInit, inject } from '@angular/core';
 import { TransacoesService, Transacao } from '../services/transacao';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { BaseChartDirective} from 'ng2-charts';
+import { ChartConfiguration, ChartOptions, ChartType } from 'chart.js';
 
 @Component({
   selector: 'app-transacoes',
   standalone: true,
-  imports: [FormsModule, CommonModule],
+  imports: [FormsModule, CommonModule, BaseChartDirective],
   templateUrl: './transacoes.html',
   styleUrl: './transacoes.css'
 })
@@ -16,13 +18,37 @@ export class TransacoesComponent implements OnInit {
   transacoes: Transacao[] = [];
   carregando = false;
   erro = '';
-  saldoTotal = 0; // Agora é uma variável direta
+  saldoTotal = 0;
+
+  porcentagemReceitas: number = 0;
+  porcentagemDespesas: number = 0;
 
   descricao = '';
   valor: number | null = null;
   tipo: 'receita' | 'despesa' = 'receita';
   categoria = '';
   data = '';
+
+  public pieChartOptions: ChartOptions<'pie'> = {
+    responsive: true,
+    plugins: {
+      legend: {
+        display: true,
+        position: 'bottom',
+      },
+    },
+  };
+
+  public pieChartData: ChartConfiguration<'pie'>['data'] = {
+    labels: ['Receita', 'Despesa'],
+    datasets: [{
+      data: [0, 0],
+      backgroundColor: ['#5cb85c', '#d9534f'],
+      hoverBackgroundColor: ['#4cae4c', '#c9302c']
+    }]
+  };
+
+  public pieChartType: ChartType = 'pie';
 
   ngOnInit() {
     this.carregar();
@@ -34,7 +60,8 @@ export class TransacoesComponent implements OnInit {
       next: dados => { 
         this.transacoes = dados; 
         this.carregando = false; 
-        this.calcularSaldo(); // Calcula o saldo logo que os dados chegam
+        this.calcularSaldo();
+        this.atualizarGrafico(); 
       },
       error: e => { 
         this.erro = e.message; 
@@ -62,6 +89,27 @@ export class TransacoesComponent implements OnInit {
     }, 0);
   }
 
+  atualizarGrafico() {
+    const totalReceita = this.transacoes
+      .filter(t => t.tipo?.toLowerCase() === 'receita')
+      .reduce((acc, t) => acc + (Number(t.valor) || 0), 0);
+
+    const totalDespesa = this.transacoes
+      .filter(t => t.tipo?.toLowerCase() === 'despesa')
+      .reduce((acc, t) => acc + (Number(t.valor) || 0), 0);
+
+    this.pieChartData.datasets[0].data = [totalReceita, totalDespesa];
+
+    const totalGeral = totalReceita + totalDespesa;
+    if (totalGeral > 0) {
+      this.porcentagemReceitas = Math.round((totalReceita / totalGeral) * 100);
+      this.porcentagemDespesas = 100 - this.porcentagemReceitas;
+    } else {
+      this.porcentagemReceitas = 0;
+      this.porcentagemDespesas = 0;
+    }
+  }
+
   criar() {
     if (!this.descricao || this.valor == null || !this.categoria || !this.data) return;
 
@@ -79,7 +127,7 @@ export class TransacoesComponent implements OnInit {
         this.valor = null; 
         this.categoria = ''; 
         this.data = '';
-        this.carregar(); // Recarrega e recalcula o saldo automaticamente
+        this.carregar(); 
       },
       error: e => console.error('Erro retornado pela API:', e)
     });
